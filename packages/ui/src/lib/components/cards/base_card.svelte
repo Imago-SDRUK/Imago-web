@@ -17,7 +17,7 @@
 		rounded,
 		size = 'base',
 		shadow,
-		overflow
+		overflow,
 	}: Props = $props()
 </script>
 
@@ -42,8 +42,14 @@
 	.border {
 		border: 1px solid var(--border-muted);
 	}
-	.border:hover {
+	.border:hover:not(.selected) {
 		border: 1px solid var(--border);
+	}
+	.border[data-border-size='thick'] {
+		border: 2px solid var(--border-accent);
+	}
+	.border[data-border-size='thick']:hover {
+		border: 2px solid;
 	}
 	.rounded {
 		border-radius: var(--radius);
@@ -75,5 +81,10 @@
 	}
 	.card[data-overflow] {
 		overflow: initial;
+	}
+	.card[data-hover='option']:hover {
+		cursor: pointer;
+		border-color:  var(--quarternary);
+		background-color: var(--secondary-muted);
 	}
 </style>

@@ -55,6 +55,8 @@ export const products = pgTable('products', {
 		.primaryKey()
 		.$defaultFn(() => uuidv7()),
 	name: text().unique().notNull(),
+	long_name: text().notNull().default('long data product'),
+	description: text().notNull().default('a couple of sentences describing the data product'),
 	value: text().notNull(),
 	versions: text().array().default([]),
 	years: integer().array().default([])

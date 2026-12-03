@@ -8,13 +8,15 @@
 		current_colour,
 		align = 'left',
 		style = 'base',
-		weight = 200
+		weight = 200,
+		family = 'paragraph'
 	}: {
 		text?: string
 		size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
 		align?: 'left' | 'centre' | 'right'
 		children?: Snippet
 		current_colour?: boolean
+		family?: 'title' | 'paragraph' | 'subtitle' | 'accent'
 		style?: 'base' | 'label' | 'full-width'
 		weight?: number
 	} = $props()
@@ -27,6 +29,7 @@
 		data-style={style}
 		data-current-colour={current_colour ? current_colour : undefined}
 		data-align={align ? align : undefined}
+		data-family={family}
 		style:--weight={weight}
 	>
 		{@render children()}
@@ -39,6 +42,7 @@
 		data-style={style}
 		data-current-colour={current_colour ? current_colour : undefined}
 		data-align={align ? align : undefined}
+		data-family={family}
 		style:--weight={weight}
 	>
 		{text}
@@ -47,9 +51,20 @@
 
 <style>
 	.paragraph {
-		font-family: var(--paragraph);
 		color: var(--text);
 		font-weight: var(--weight);
+	}
+	.paragraph[data-family='title'] {
+		font-family: var(--title);
+	}
+	.paragraph[data-family='subtitle'] {
+		font-family: var(--subtitle);
+	}
+	.paragraph[data-family='accent'] {
+		font-family: var(--accent);
+	}
+	.paragraph[data-family='paragraph'] {
+		font-family: var(--paragraph);
 	}
 	:global(.paragraph *) {
 		color: var(--theme-colour-text);

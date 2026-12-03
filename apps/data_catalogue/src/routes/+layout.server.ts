@@ -1,6 +1,7 @@
 import { env } from '$env/dynamic/private'
-import { ROUTES } from '$lib/globals/routes'
+import { PLAYGROUND_ROUTE, ROUTES } from '$lib/globals/routes'
 import { COOKIES } from '$lib/globals/server.js'
+import { permissionCheckController } from '$lib/server/interface/adapters/controllers/permissions/get.js'
 import { dashboard_routes, dashboard_routes_group } from '$lib/routes/dashboard.js'
 import { getNavigation } from '$lib/routes/index.js'
 import { settings_routes, settings_routes_group } from '$lib/routes/settings.js'
@@ -39,7 +40,18 @@ export const load = async ({ locals, cookies }) => {
 		configuration: locals.configuration,
 		session: locals.session
 	})
-	const merged = [...routes, ...(dashboard ?? []), ...(settings ?? [])]
+	// the playground needs permission to create products (see productsListUseCase), so only people with it get the link
+	const [, playground] = await permissionCheckController({
+		configuration: locals.configuration,
+		session: locals.session,
+		permission: { namespace: 'Action', object: 'products', permits: 'create' }
+	})
+	const merged = [
+		...routes,
+		...(playground?.allowed ? [PLAYGROUND_ROUTE] : []),
+		...(dashboard ?? []),
+		...(settings ?? [])
+	]
 	merged.push({
 		label: `Hello, ${locals.session?.identity.first_name}`,
 		href: '/user/account',

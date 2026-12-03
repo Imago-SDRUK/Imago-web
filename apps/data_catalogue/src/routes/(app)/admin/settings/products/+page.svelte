@@ -14,6 +14,7 @@
 		Icon,
 		Input,
 		Text,
+		Textarea,
 		Numerical,
 		handleSearchParams,
 		Select,
@@ -63,6 +64,16 @@
 			id: 'name',
 			header: 'Name',
 			cell: CellEditorCtx
+		},
+		{
+			id: 'long_name',
+			header: 'Long name',
+			cell: CellText
+		},
+		{
+			id: 'description',
+			header: 'Description',
+			cell: CellText
 		},
 		{
 			id: 'value',
@@ -255,6 +266,23 @@
 								</Notice>
 							{/each}
 							<Text {...form.fields.name.as('text', product_update.name)}></Text>
+						</Input>
+						<Input label="Long name" required>
+							{#each form.fields.long_name.issues() as issue}
+								<Notice level="negative">
+									<Paragraph>{issue.message}</Paragraph>
+								</Notice>
+							{/each}
+							<Text {...form.fields.long_name.as('text', product_update.long_name)}></Text>
+						</Input>
+						<Input label="Description" required>
+							{#each form.fields.description.issues() as issue}
+								<Notice level="negative">
+									<Paragraph>{issue.message}</Paragraph>
+								</Notice>
+							{/each}
+							{console.log({...form.fields.description.as('text', product_update.description)})}
+							<Textarea {...form.fields.description.as('text', product_update.description)}></Textarea>
 						</Input>
 						<Input label="Versions" required>
 							<div
@@ -643,6 +671,14 @@
 				{/each}
 				<Text {...productCreate.fields.name.as('text')}></Text>
 			</Input>
+			<Input label="Long name" required>
+				{#each productCreate.fields.long_name.issues() as issue}
+					<Notice level="negative">
+						<Paragraph>{issue.message}</Paragraph>
+					</Notice>
+				{/each}
+				<Text {...productCreate.fields.long_name.as('text')}></Text>
+			</Input>
 			<Input label="Value" required>
 				{#each productCreate.fields.value.issues() as issue}
 					<Notice level="negative">
@@ -650,6 +686,14 @@
 					</Notice>
 				{/each}
 				<Text {...productCreate.fields.value.as('text')}></Text>
+			</Input>
+			<Input label="Description" required>
+				{#each productCreate.fields.description.issues() as issue}
+					<Notice level="negative">
+						<Paragraph>{issue.message}</Paragraph>
+					</Notice>
+				{/each}
+				<Textarea {...productCreate.fields.description.as('text')}></Textarea>
 			</Input>
 
 			<Input label="Versions" required>
