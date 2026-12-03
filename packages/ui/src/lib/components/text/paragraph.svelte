@@ -5,15 +5,14 @@
 		children,
 		text,
 		size = 'md',
-		weight = 300,
 		current_colour,
 		align = 'left',
 		style = 'base',
+		weight = 200,
 		family = 'paragraph'
 	}: {
 		text?: string
 		size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
-		weight?: number
 		align?: 'left' | 'centre' | 'right'
 		children?: Snippet
 		current_colour?: boolean
@@ -44,7 +43,7 @@
 		data-current-colour={current_colour ? current_colour : undefined}
 		data-align={align ? align : undefined}
 		data-family={family}
-		style="--weight: {weight}"
+		style:--weight={weight}
 	>
 		{text}
 	</p>
