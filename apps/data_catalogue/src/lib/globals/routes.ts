@@ -23,11 +23,6 @@ export const ROUTES: Routes = [
 	},
 
 	// {
-	// 	label: 'Playground',
-	// 	href: '/playground',
-	// 	subpaths: []
-	// }
-	// {
 	// 	label: 'Topics',
 	// 	href: '/topics',
 	// 	subpaths: [
@@ -39,6 +34,13 @@ export const ROUTES: Routes = [
 	// },
 	// { label: 'Login', href: '/auth/login', subpaths: [] }
 ]
+
+// only shown to people allowed to use the playground, see routes/+layout.server.ts
+export const PLAYGROUND_ROUTE: Routes[number] = {
+	label: 'Playground',
+	href: '/playground',
+	subpaths: []
+}
 
 export const ADMIN_ROUTES = {
 	label: 'Admin',
