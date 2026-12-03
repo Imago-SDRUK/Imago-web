@@ -1,5 +1,10 @@
 # data-catalogue
 
+## 3.2.0
+### Minor Changes
+
+- 5f3aa83: Redesigned playground page
+
 ## 3.1.0
 ### Minor Changes
 
