@@ -9,12 +9,15 @@
 		routes,
 		nav_height,
 		logos,
-		children
+		children,
+		floating = false
 	}: {
 		routes: Routes
 		nav_height: string
 		logos?: Snippet<[{ scroll: number }]>
 		children?: Snippet<[{ scroll: number }]>
+		/** stay in the floating (compact) state from the top, for pages too short to scroll into it */
+		floating?: boolean
 	} = $props()
 	let window_height = $state(0)
 	let window_width = $state(0)
@@ -41,7 +44,7 @@
 	}}
 />
 <nav
-	class:compact-nav={scroll > 256 && desktop}
+	class:compact-nav={(floating || scroll > 256) && desktop}
 	style:--nav-height={nav_height}
 	style:--bg-percentage="{getBgPercentage(scroll, window_height)}%"
 >
@@ -97,6 +100,19 @@
 										onpointerdown={() => toggleMenu(false)}
 										{href}>{label}</Button
 									>
+								{:else if desktop}
+									<!-- no href of its own, so clicking the label only opens its menu -->
+									<Button
+										active={subpaths.some(
+											(subpath) =>
+												subpath.href &&
+												subpath.href !== '/' &&
+												page.url.pathname.startsWith(subpath.href)
+										)}
+										style="anchor"
+										type="button"
+										onclick={() => toggleMenu(true)}>{label}</Button
+									>
 								{/if}
 							{/snippet}
 							<div class="subpaths">
@@ -123,8 +139,9 @@
 			{:else}
 				<div class="mobile-menu">
 					<div class="mobile-menu-tabs">
+						<!-- routes without an href (menu-only ones) are keyed by their label -->
 						{#each routes as { href, label }}
-							{#if href === mobile_menu_selection}
+							{#if (href ?? label) === mobile_menu_selection}
 								<Button
 									style="anchor"
 									onclick={() => {
@@ -136,16 +153,14 @@
 								<Button
 									style="anchor"
 									onclick={() => {
-										if (href) {
-											mobile_menu_selection = href
-										}
+										mobile_menu_selection = href ?? label
 									}}><p>{label}</p></Button
 								>
 							{/if}
 						{/each}
 					</div>
 					<div class="mobile-menu-routes">
-						{#each routes.filter((route) => route.href === mobile_menu_selection) as { subpaths }}
+						{#each routes.filter((route) => (route.href ?? route.label) === mobile_menu_selection) as { subpaths }}
 							{#each subpaths as { href, label }}
 								<Button
 									style="anchor"

@@ -27,14 +27,12 @@
 	// stops a double-click from sending the request (and starting a pipeline run) twice
 	let submitting = $state(false)
 
-	// v1.0 only exists for 2024, so picking it narrows the years on offer
-	const year_options = $derived(
-		version === '1.0' ? (product?.years ?? []).filter((y) => y === 2024) : (product?.years ?? [])
-	)
+	const year_options = $derived(yearsFor(product, version))
 
-	// temporary, to show the team three looks for the options panel: clicking its title cycles
-	// default -> no tray background -> no tray background or border -> default. Remove once a look is picked.
-	let panel_look = $state(0)
+	// heights of both columns, so the product list can glide to the middle of the options panel
+	let tray_height = $state(0)
+	let panel_height = $state(0)
+	const tray_offset = $derived(product ? Math.max(0, (panel_height - tray_height) / 2) : 0)
 
 	// Geographies first, then Format, then any other group in its original order
 	const OPTION_GROUP_ORDER = ['Geographies', 'Format']
@@ -46,12 +44,22 @@
 			: []
 	)
 
-	$effect(() => {
-		selected
-		year = ''
-		version = ''
+	// v1.0 only exists for 2024
+	function yearsFor(p: typeof product, v: string) {
+		const years = p?.years ?? []
+		return v === '1.0' ? years.filter((y) => y === 2024) : years
+	}
+
+	function latestYear(years: number[]) {
+		return years.length ? String(Math.max(...years)) : ''
+	}
+
+	// a newly picked product starts on v2.0 (or its newest version) and the latest year that version has
+	function pickProduct(p: NonNullable<typeof product>) {
+		version = p.versions?.includes('2.0') ? '2.0' : (p.versions?.at(-1) ?? '')
+		year = latestYear(yearsFor(p, version))
 		option_values = []
-	})
+	}
 
 	function setOption(index: number, value: string) {
 		const next = [...option_values]
@@ -61,8 +69,8 @@
 
 	function setVersion(value: string) {
 		version = value
-		// drop a year the new version doesn't come in
-		if (year && !year_options.some((y) => String(y) === year)) year = ''
+		// keep the year if the new version has it, otherwise move to the latest one it does
+		if (!year_options.some((y) => String(y) === year)) year = latestYear(year_options)
 	}
 
 	function optionGroupRank(group: string) {
@@ -76,18 +84,16 @@
 		version = ''
 		option_values = []
 	}
-
-	function cyclePanelLook() {
-		panel_look = (panel_look + 1) % 3
-	}
 </script>
 
 <BaseSection>
+	<!-- hidden for now. To bring it back, uncomment this and .form-header / .playground-legend in the
+	     styles, and switch the fieldset below back to aria-labelledby="data-product-legend"
 	<div class="form-header">
 		<Subtitle size="lg" weight={500}>Playground</Subtitle>
-		<!-- labels the card fieldset below via aria-labelledby -->
 		<p class="playground-legend" id="data-product-legend">Select a data product..</p>
 	</div>
+	-->
 	<form
 		class="playground-section"
 		{...createPlaygroundRequest.enhance(async ({ submit, result }) => {
@@ -110,7 +116,12 @@
 			</Notice>
 		{/each}
 		<div class="playground-columns">
-			<fieldset class="tray playground-card-fieldset" aria-labelledby="data-product-legend">
+			<fieldset
+				class="tray playground-card-fieldset"
+				aria-label="Select a data product"
+				bind:offsetHeight={tray_height}
+				style:transform="translateY({tray_offset}px)"
+			>
 				{#each createPlaygroundRequest.fields.data_product.issues() as issue}
 					<Notice level="negative">
 						<Paragraph>{issue.message}</Paragraph>
@@ -122,6 +133,7 @@
 						value={product.id}
 						name="data_product"
 						bind:group={selected}
+						onchange={() => pickProduct(product)}
 						id={product.id}
 						hidden
 					/>
@@ -149,108 +161,104 @@
 				{/each}
 			</fieldset>
 			{#if product}
-				<div class="tray" class:no-background={panel_look >= 1}>
-					{#key selected}
-						<div class="options-panel" class:no-border={panel_look === 2}>
+				{#key selected}
+					<div class="options-panel" bind:offsetHeight={panel_height}>
+						<div class="playground-card-intro">
 							<div class="playground-card-header">
 								<h4 class="playground-card-eyebrow">{product.name}</h4>
-								<Subtitle size="md" weight={600}>
-									<button type="button" class="look-toggle" onclick={cyclePanelLook}
-										>{product.long_name}</button
-									>
-								</Subtitle>
+								<Subtitle size="md" weight={600}>{product.long_name}</Subtitle>
 							</div>
 							<Paragraph family="subtitle" weight={400}>{product.description}</Paragraph>
-							{#if product.versions}
-								<Input label="Version">
-									{#snippet message()}
-										{#each createPlaygroundRequest.fields.version.issues() as issue}
-											<Notice level="negative">
-												<Paragraph>{issue.message}</Paragraph>
-											</Notice>
-										{/each}
-									{/snippet}
-									<div class="pill-group">
-										<input {...createPlaygroundRequest.fields.version.as('hidden', version)} />
-										{#each product.versions as v}
-											<Button
-												style="base"
-												type="button"
-												active={version === v}
-												onclick={() => setVersion(v)}>{v}</Button
-											>
-										{/each}
-									</div>
-								</Input>
-							{/if}
-							{#if product.years}
-								<Input label="Year">
-									{#snippet message()}
-										{#each createPlaygroundRequest.fields.year.issues() as issue}
-											<Notice level="negative">
-												<Paragraph>{issue.message}</Paragraph>
-											</Notice>
-										{/each}
-									{/snippet}
-									<div class="pill-group">
-										<input {...createPlaygroundRequest.fields.year.as('hidden', year)} />
-										{#each year_options as y}
-											<Button
-												style="base"
-												type="button"
-												active={year === String(y)}
-												onclick={() => (year = String(y))}>{y}</Button
-											>
-										{/each}
-									</div>
-								</Input>
-							{/if}
-							{#each option_groups as option_group, index}
-								<Input label={String(option_group.group)}>
-									{#snippet message()}
-										{#each createPlaygroundRequest.fields.options[index].issues() as issue}
-											<Notice level="negative">
-												<Paragraph>{issue.message}</Paragraph>
-											</Notice>
-										{/each}
-									{/snippet}
-									<div class="pill-group">
-										<input
-											{...createPlaygroundRequest.fields.options[index].as(
-												'hidden',
-												option_values[index] ?? ''
-											)}
-										/>
-										{#each option_group.options as option}
-											{@const value = option.id ?? option.value ?? ''}
-											<Button
-												style="base"
-												type="button"
-												active={option_values[index] === value}
-												onclick={() => setOption(index, value)}>{option.name ?? ''}</Button
-											>
-										{/each}
-									</div>
-								</Input>
-							{/each}
-							<div class="buttons">
-								<Button style="base" type="button" onclick={reset}>Reset</Button>
-								<Button style="alt" type="submit" disabled={submitting}
-									>{#snippet leftCol()}
-										<span>{submitting ? 'Requesting...' : 'Request'}</span>
-									{/snippet}
-									{#snippet rightCol()}
-										{#if submitting}
-											<span class="spinner" aria-hidden="true"></span>
-										{:else}
-											<Icon icon={{ icon: 'arrow-narrow-right', set: 'tabler' }}></Icon>
-										{/if}
-									{/snippet}
-								</Button>
-							</div>
 						</div>
-					{/key}
-				</div>
+						{#if product.versions}
+							<Input label="Version">
+								{#snippet message()}
+									{#each createPlaygroundRequest.fields.version.issues() as issue}
+										<Notice level="negative">
+											<Paragraph>{issue.message}</Paragraph>
+										</Notice>
+									{/each}
+								{/snippet}
+								<div class="pill-group">
+									<input {...createPlaygroundRequest.fields.version.as('hidden', version)} />
+									{#each product.versions as v}
+										<Button
+											style="base"
+											type="button"
+											active={version === v}
+											onclick={() => setVersion(v)}>{v}</Button
+										>
+									{/each}
+								</div>
+							</Input>
+						{/if}
+						{#if product.years}
+							<Input label="Year">
+								{#snippet message()}
+									{#each createPlaygroundRequest.fields.year.issues() as issue}
+										<Notice level="negative">
+											<Paragraph>{issue.message}</Paragraph>
+										</Notice>
+									{/each}
+								{/snippet}
+								<div class="pill-group">
+									<input {...createPlaygroundRequest.fields.year.as('hidden', year)} />
+									{#each year_options as y}
+										<Button
+											style="base"
+											type="button"
+											active={year === String(y)}
+											onclick={() => (year = String(y))}>{y}</Button
+										>
+									{/each}
+								</div>
+							</Input>
+						{/if}
+						{#each option_groups as option_group, index}
+							<Input label={String(option_group.group)}>
+								{#snippet message()}
+									{#each createPlaygroundRequest.fields.options[index].issues() as issue}
+										<Notice level="negative">
+											<Paragraph>{issue.message}</Paragraph>
+										</Notice>
+									{/each}
+								{/snippet}
+								<div class="pill-group">
+									<input
+										{...createPlaygroundRequest.fields.options[index].as(
+											'hidden',
+											option_values[index] ?? ''
+										)}
+									/>
+									{#each option_group.options as option}
+										{@const value = option.id ?? option.value ?? ''}
+										<Button
+											style="base"
+											type="button"
+											active={option_values[index] === value}
+											onclick={() => setOption(index, value)}>{option.name ?? ''}</Button
+										>
+									{/each}
+								</div>
+							</Input>
+						{/each}
+						<div class="buttons">
+							<Button style="base" type="button" onclick={reset}>Reset</Button>
+							<Button style="alt" type="submit" disabled={submitting}
+								>{#snippet leftCol()}
+									<span>{submitting ? 'Requesting...' : 'Request'}</span>
+								{/snippet}
+								{#snippet rightCol()}
+									{#if submitting}
+										<span class="spinner" aria-hidden="true"></span>
+									{:else}
+										<Icon icon={{ icon: 'arrow-narrow-right', set: 'tabler' }}></Icon>
+									{/if}
+								{/snippet}
+							</Button>
+						</div>
+					</div>
+				{/key}
 			{/if}
 		</div>
 	</form>
@@ -261,20 +269,13 @@
 </BaseSection>
 
 <style>
+	/* the title and subtext are hidden for now, see the markup
 	.form-header {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		/* the section and nav paddings above are shared with other pages, so the title is pulled up from here */
-		margin-top: -1rem;
 		margin-bottom: 1rem;
 	}
-	.playground-section {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-	/* subtext: same size as the ui Paragraph 'md', in the muted text colour */
 	.playground-legend {
 		margin: 0;
 		font-size: clamp(0.875rem, 0.842rem + 0.167vw, 0.975rem);
@@ -282,21 +283,28 @@
 		font-weight: 400;
 		color: var(--text-muted);
 	}
+	*/
+	.playground-section {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
 	.playground-columns {
+		/* shared by the product cards and the options panel */
+		--tray-padding: 15px;
+		--tray-radius: 9px;
+		--tray-inner-radius: var(--radius-xl);
+		--tray-inner-padding-x: 1rem;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		/* each tray only as tall as its own content */
+		/* each column only as tall as its own content */
 		align-items: start;
 		gap: 22px;
 	}
-	/* dark backdrop around each column */
+	/* dark backdrop behind the product cards */
 	.tray {
-		--tray-padding: 15px;
-		/* shared by the product cards and the options panel */
-		--tray-inner-radius: var(--radius-xl);
-		--tray-inner-padding-x: 1rem;
 		padding: var(--tray-padding);
-		border-radius: 9px;
+		border-radius: var(--tray-radius);
 		background-color: var(--background-muted);
 	}
 	/* the product cards come from @imago/ui, so their radius and padding are overridden from here */
@@ -311,11 +319,19 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		/* glides to the middle of the options panel once that's open, see tray_offset */
+		transition: transform 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 	}
-	.playground-card {
+	@media (prefers-reduced-motion: reduce) {
+		.playground-card-fieldset {
+			transition: none;
+		}
+	}
+	/* name, long name and description, with no gap so the description sits right under the long name */
+	.playground-card,
+	.playground-card-intro {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
 	}
 	.playground-card-header {
 		display: flex;
@@ -329,40 +345,28 @@
 		letter-spacing: 0.05em;
 		color: var(--text);
 	}
-	/* same outline as the product cards, so both trays read the same */
+	/* sits where a backdrop would, so its edge lines up with the cards' backdrop on the left */
 	.options-panel {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
 		padding: 1.5rem var(--tray-inner-padding-x);
 		border: 2px solid var(--border-accent);
-		border-radius: var(--tray-inner-radius);
+		border-radius: var(--tray-radius);
 	}
-	/* temporary look toggle, see panel_look */
-	.tray.no-background {
-		background-color: transparent;
-	}
-	.options-panel.no-border {
-		/* transparent rather than none, so the content doesn't shift by the border's width */
-		border-color: transparent;
-	}
-	/* the panel title doubles as the toggle, so the button keeps the title's look */
-	.look-toggle {
-		font: inherit;
-		color: inherit;
-		background: none;
-		border: 0;
-		padding: 0;
-		margin: 0;
-		text-align: inherit;
-		cursor: pointer;
-		/* quick repeated clicks shouldn't highlight the text */
-		user-select: none;
+	.options-panel :global(.input-label) {
+		font-weight: 700;
 	}
 	.pill-group {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
+	}
+	/* a plain 1px border on the picked option instead of the ui Button's offset outline
+	   (still shown for keyboard focus) */
+	.pill-group :global(.btn[data-style='base'].active:not(:focus-visible)) {
+		outline: none;
+		border-color: var(--quarternary);
 	}
 	img {
 		object-fit: cover;

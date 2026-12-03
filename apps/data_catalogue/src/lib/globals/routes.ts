@@ -35,11 +35,14 @@ export const ROUTES: Routes = [
 	// { label: 'Login', href: '/auth/login', subpaths: [] }
 ]
 
-// only shown to people allowed to use the playground, see routes/+layout.server.ts
+// only shown to people allowed to use the playground, see routes/+layout.server.ts.
+// No href of its own: the label just opens this menu
 export const PLAYGROUND_ROUTE: Routes[number] = {
 	label: 'Playground',
-	href: '/playground',
-	subpaths: []
+	subpaths: [
+		{ label: 'My requests', href: '/playground/requests' },
+		{ label: 'New request', href: '/playground' }
+	]
 }
 
 export const ADMIN_ROUTES = {
