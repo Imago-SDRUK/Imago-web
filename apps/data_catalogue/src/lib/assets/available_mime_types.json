@@ -33,5 +33,12 @@
 		"description": "[W3C][PNG_WG][PNG]",
 		"extension": "png",
 		"format": "png"
+	},
+	{
+		"name": "pdf",
+		"value": "application/pdf",
+		"description": "[RFC8118]",
+		"extension": "pdf",
+		"format": "PDF"
 	}
 ]
