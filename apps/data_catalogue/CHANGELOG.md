@@ -1,5 +1,10 @@
 # data-catalogue
 
+## 3.3.0
+### Minor Changes
+
+- c967924: data product pages added. Updated landing page for data catalogue
+
 ## 3.2.1
 ### Patch Changes
 
