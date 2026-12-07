@@ -1,5 +1,10 @@
 # data-catalogue
 
+## 3.2.1
+### Patch Changes
+
+- 7325de6: Added PDF as a supported file type, so PDF resources upload and download as .pdf
+
 ## 3.2.0
 ### Minor Changes
 
