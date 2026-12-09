@@ -12,8 +12,8 @@
 	let { data, children } = $props()
 	const footer_id = `footer-${getId()}`
 	let footer_height = $state(0)
-	beforeNavigate(() => {
-		APP_STATE.loading = true
+	beforeNavigate((navigation) => {
+		APP_STATE.loading = !navigation.willUnload
 	})
 	afterNavigate(() => {
 		APP_STATE.loading = false
@@ -38,10 +38,13 @@
 		calcRemaining(data.expire)
 	})
 	onMount(() => {
+		const resetLoading = () => { APP_STATE.loading = false }
+		window.addEventListener('pageshow', resetLoading)
 		const el = document.getElementById(footer_id)
 		if (el) {
 			footer_height = el.clientHeight
 		}
+		return () => window.removeEventListener('pageshow', resetLoading)
 	})
 </script>
 

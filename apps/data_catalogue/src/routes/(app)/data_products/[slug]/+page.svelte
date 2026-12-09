@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types'
 	import { PlayerLottie } from '@imago/ui'
+	import { tick } from 'svelte'
 
 	let { data }: { data: PageData } = $props()
 	const product = $derived(data.product)
@@ -16,17 +17,76 @@
 
 	let citationCopied = $state(false)
 	let selectedCitationIndex = $state(0)
-	let citationScroller: HTMLDivElement
-	let citationScrollPosition = $state(0)
-	let citationScrollMax = $state(0)
-	const updateCitationScroll = () => {
+	let citationFormat = $state<'plain' | 'bibtex'>('plain')
+	let citationScroller: HTMLDivElement | undefined = $state()
+	let scrollThumbHeight = $state(0)
+	let scrollThumbTop = $state(0)
+	let scrollable = $state(false)
+	const updateCitationScrollbar = () => {
 		if (!citationScroller) return
-		citationScrollMax = Math.max(0, citationScroller.scrollHeight - citationScroller.clientHeight)
-		citationScrollPosition = citationScroller.scrollTop
+		const { clientHeight, scrollHeight, scrollTop } = citationScroller
+		scrollable = scrollHeight > clientHeight + 1
+		scrollThumbHeight = scrollable ? Math.max(24, clientHeight * clientHeight / scrollHeight) : 0
+		scrollThumbTop = scrollable ? (scrollTop / (scrollHeight - clientHeight)) * (clientHeight - scrollThumbHeight) : 0
+	}
+	const dragCitationScrollbar = (event: PointerEvent) => {
+		if (!citationScroller) return
+		const scroller = citationScroller
+		const thumb = event.currentTarget as HTMLElement
+		const startY = event.clientY
+		const startScroll = scroller.scrollTop
+		const travel = scroller.clientHeight - scrollThumbHeight
+		if (travel <= 0) return
+		thumb.setPointerCapture(event.pointerId)
+		const move = (moveEvent: PointerEvent) => {
+			scroller.scrollTop = startScroll + (moveEvent.clientY - startY) * (scroller.scrollHeight - scroller.clientHeight) / travel
+		}
+		const stop = () => {
+			thumb.removeEventListener('pointermove', move)
+			thumb.removeEventListener('pointerup', stop)
+			thumb.removeEventListener('pointercancel', stop)
+		}
+		thumb.addEventListener('pointermove', move)
+		thumb.addEventListener('pointerup', stop)
+		thumb.addEventListener('pointercancel', stop)
+		event.preventDefault()
 	}
 	const citations = $derived(product.citations ?? [])
 	const selectedCitation = $derived(citations[selectedCitationIndex] ?? citations[0])
-	const citationText = $derived(selectedCitation?.text ?? '')
+	const plainCitation = $derived.by(() => {
+		const bibtex = selectedCitation?.text ?? ''
+		const field = (name: string) => bibtex.match(new RegExp(`(?:^|\\n)\\s*${name}\\s*=\\s*\\{([^{}]*)\\}`, 'i'))?.[1]?.replace(/\s+/g, ' ').trim() ?? ''
+		const authorList = field('author').split(/\s+and\s+/).map((name) => {
+			const [family, given = ''] = name.split(',').map((part) => part.trim())
+			const initials = given.split(/[\s-]+/).filter(Boolean).map((part) => `${part[0]}.`).join(' ')
+			return `${family}, ${initials}`
+		})
+		const authors = authorList.length > 1
+			? `${authorList.slice(0, -1).join(', ')} and ${authorList.at(-1)}`
+			: (authorList[0] ?? '')
+		const fullTitle = field('title')
+		const version = fullTitle.match(/\s*\(Version ([^)]+)\)$/i)?.[1]
+		return {
+			authors,
+			year: field('year'),
+			title: fullTitle.replace(/\s*\(Version [^)]+\)$/i, ''),
+			version: version ? `, version ${version}` : '',
+			publisher: field('publisher'),
+			doi: `https://doi.org/${field('doi')}`
+		}
+	})
+	const citationText = $derived(citationFormat === 'bibtex'
+		? (selectedCitation?.text ?? '')
+		: `${plainCitation.authors} (${plainCitation.year}) ${plainCitation.title}${plainCitation.version} [dataset]. ${plainCitation.publisher}. Available at: ${plainCitation.doi}`)
+	$effect(() => {
+		citationText
+		const scroller = citationScroller
+		if (!scroller) return
+		const observer = new ResizeObserver(updateCitationScrollbar)
+		observer.observe(scroller)
+		tick().then(updateCitationScrollbar)
+		return () => observer.disconnect()
+	})
 
 	const copyCitation = async () => {
 		await navigator.clipboard.writeText(citationText)
@@ -117,8 +177,12 @@
 						</ol>
 						{#if selectedCitation}<aside class="citation-box" aria-live="polite">
 							<p class="citation-title">Cite our data</p>
-							<div class="citation-scroll-wrapper" role="group" onmouseenter={updateCitationScroll} onfocusin={updateCitationScroll}>
-							<div class="citation-code" bind:this={citationScroller} onscroll={updateCitationScroll}>
+							<div class="citation-format-tabs" aria-label="Citation format">
+								<button type="button" class:active={citationFormat === 'plain'} aria-pressed={citationFormat === 'plain'} onclick={() => { citationFormat = 'plain'; citationCopied = false }}>Plain text</button>
+								<button type="button" class:active={citationFormat === 'bibtex'} aria-pressed={citationFormat === 'bibtex'} onclick={() => { citationFormat = 'bibtex'; citationCopied = false }}>BibTeX</button>
+							</div>
+							<div class="citation-scroll-wrapper">
+							<div class="citation-code" bind:this={citationScroller} onscroll={updateCitationScrollbar} tabindex="0" role="region" aria-label="Citation text">
 								{#if citations.length > 1}
 									<div class="citation-tabs" aria-label="Citation versions">
 										{#each citations as citation, index}
@@ -137,6 +201,7 @@
 								<button
 									class="copy-citation"
 									type="button"
+									disabled={!citationText}
 									onclick={copyCitation}
 									aria-label="Copy citation to clipboard"
 									title={citationCopied ? 'Copied to clipboard' : 'Copy citation to clipboard'}
@@ -150,11 +215,13 @@
 										</svg>
 									{/if}
 								</button>
-								<code>{citationText}</code>
+								{#if citationFormat === 'bibtex'}
+									<code>{citationText}</code>
+								{:else}
+									<div class="plain-citation">{plainCitation.authors} ({plainCitation.year}) <em>{plainCitation.title}</em>{plainCitation.version} [dataset]. {plainCitation.publisher}. Available at: <a href={plainCitation.doi}>{plainCitation.doi}</a></div>
+								{/if}
 							</div>
-							{#if citationScrollMax > 0}
-								<input class="citation-scrollbar" type="range" min="0" max={citationScrollMax} value={citationScrollPosition} aria-label="Scroll citation" oninput={(event) => { citationScroller.scrollTop = Number(event.currentTarget.value) }} />
-							{/if}
+							{#if scrollable}<div class="citation-scroll-indicator" aria-hidden="true"><div class="citation-scroll-thumb" style:height={`${scrollThumbHeight}px`} style:top={`${scrollThumbTop}px`} onpointerdown={dragCitationScrollbar} role="presentation"></div></div>{/if}
 							</div>
 						</aside>{/if}
 					</div>
@@ -451,6 +518,7 @@
 	.section-links a {
 		color: var(--rust);
 		font-size: 1.05rem;
+		font-weight: 700;
 		text-underline-offset: 4px;
 	}
 	.hero-orange .intro-copy {
@@ -1061,6 +1129,23 @@
 		font-size: 1.1rem;
 		font-weight: 500;
 	}
+	.citation-format-tabs {
+		display: flex;
+		gap: 0;
+	}
+	.citation-format-tabs button {
+		border: 0;
+		border-radius: 0.5rem 0.5rem 0 0;
+		padding: 0.5rem 0.9rem;
+		background: color-mix(in srgb, var(--rust) 55%, white);
+		color: var(--tertiary-muted);
+		font: inherit;
+		cursor: pointer;
+	}
+	.citation-format-tabs button.active {
+		background: color-mix(in srgb, var(--rust) 26%, white);
+		font-weight: 700;
+	}
 	.citation-scroll-wrapper {
 		position: relative;
 		flex: 1;
@@ -1080,46 +1165,25 @@
 	.citation-code::-webkit-scrollbar {
 		display: none;
 	}
-	.citation-scrollbar {
+	.citation-scroll-indicator {
 		position: absolute;
-		right: 0.35rem;
-		top: 0.5rem;
-		height: calc(100% - 1rem);
-		width: 0.6rem;
-		margin: 0;
-		writing-mode: vertical-lr;
-		direction: rtl;
-		appearance: none;
-		background: transparent;
-		cursor: pointer;
+		inset: 0 2px 0 auto;
+		width: 8px;
 		opacity: 0;
+		transition: opacity 0.15s;
 	}
-	.citation-scrollbar::-webkit-slider-runnable-track {
-		width: 4px;
-		background: transparent;
-	}
-	.citation-scrollbar::-webkit-slider-thumb {
-		appearance: none;
-		width: 6px;
-		height: 3.5rem;
-		border: 0;
-		border-radius: 999px;
-		background: #888;
-	}
-	.citation-scrollbar::-moz-range-track {
-		width: 4px;
-		background: transparent;
-	}
-	.citation-scrollbar::-moz-range-thumb {
-		width: 6px;
-		height: 3.5rem;
-		border: 0;
-		border-radius: 999px;
-		background: #888;
-	}
-	.citation-scroll-wrapper:hover .citation-scrollbar,
-	.citation-scroll-wrapper:focus-within .citation-scrollbar {
+	.citation-scroll-wrapper:hover .citation-scroll-indicator,
+	.citation-scroll-wrapper:focus-within .citation-scroll-indicator {
 		opacity: 1;
+	}
+	.citation-scroll-thumb {
+		position: absolute;
+		width: 6px;
+		right: 1px;
+		background: #888;
+		border-radius: 999px;
+		cursor: grab;
+		touch-action: none;
 	}
 	.citation-tabs {
 		display: flex;
@@ -1178,6 +1242,14 @@
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.9rem;
 		line-height: 1.65;
+	}
+	.plain-citation {
+		clear: both;
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 1rem;
+		line-height: 1.7;
+		overflow-wrap: anywhere;
+		user-select: text;
 	}
 	.guide-step-heading {
 		display: flex;

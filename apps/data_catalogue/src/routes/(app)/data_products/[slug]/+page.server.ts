@@ -59,37 +59,33 @@ const products: Record<string, Product> = {
 		},
 		citations: [
 			{
-				label: 'SPF 1.0',
+label: 'SPF 1.0',
 				text: `@misc{https://doi.org/10.83203/5q5b-rw82,
   doi = {10.83203/5Q5B-RW82},
-  url = {https://data.imago.ac.uk/datasets?groups=spf},
+  url = {https://data.imago.ac.uk/data_products/spf},
   author = {Arribas-Bel, Dani and Aukloo, Hania and Bell, Brigid and
-            Chen, Fang and Elsey, Jon and Franklin, Rachel and
-            Head, Anna and Kryukov, Vitaly and Mahabir, Ron and
+            Chen, Fang and Elsey, Jon and Franklin, Rachel and Head, Anna and
+            Kingston, Richard and Kryukov, Vitaly and Mahabir, Ron and
             McNair, Eleanor and Pardy, Martina and Patranabis, Shaonlee and
             Peppa, Maria and Pietrostefani, Elisabetta and Radoux, Emma and
-            Reed, Grace and Rowe, Francisco and Shokouhi, Behzad Valipour and
+            Reed, Grace and Rowe, Francisco and Valipour Shokouhi, Behzad and
             Usmani, Munazza and Zafarpour, Reza},
-  keywords = {Housing and property, Energy, Health and wellbeing,
-              Retail and Business, Sustainability, United Kingdom},
-  language = {en},
   title = {SPF - Sun Probability Framework (Version 1.0)},
   publisher = {Imago - Data Service for Imagery},
-  year = {2025},
-  copyright = {Creative Commons Attribution 4.0 International}
+  year = {2025}
 }`
 			},
 			{
-				label: 'SPF 2.0',
+label: 'SPF 2.0',
 				text: `@misc{https://doi.org/10.83203/ftr6-9s75,
   doi = {10.83203/FTR6-9S75},
-  url = {https://data.imago.ac.uk/datasets?groups=spf},
+  url = {https://data.imago.ac.uk/data_products/spf},
   author = {Arribas-Bel, Dani and Aukloo, Hania and Bell, Brigid and
-            Chen, Fang and Elsey, Jon and Franklin, Rachel and
-            Head, Anna and Kryukov, Vitaly and Mahabir, Ron and
+            Chen, Fang and Elsey, Jon and Franklin, Rachel and Head, Anna and
+            Kingston, Richard and Kryukov, Vitaly and Mahabir, Ron and
             McNair, Eleanor and Pardy, Martina and Patranabis, Shaonlee and
             Peppa, Maria and Pietrostefani, Elisabetta and Radoux, Emma and
-            Reed, Grace and Rowe, Francisco and Shokouhi, Behzad Valipour and
+            Reed, Grace and Rowe, Francisco and Valipour Shokouhi, Behzad and
             Usmani, Munazza and Zafarpour, Reza},
   keywords = {Housing and property, Energy, Health and wellbeing,
               Retail and Business, Sustainability, United Kingdom},
@@ -144,12 +140,12 @@ const products: Record<string, Product> = {
 					'Use our SPF Explorer to find a sunny place in the UK, or to visually browse our cloud probability data.',
 				button: 'Try SPF Explorer',
 				image: '/data_products/spf/tool-preview.png',
-				href: 'https://itsshaonlee.github.io/imago-spf-explorer/app/',
+				href: 'https://imago-sdruk.github.io/spf-explorer/',
 				additionalTool: {
 					title: 'Imagolf',
 					description: 'Try Imagolf, our UK geography game launched at the 2026 Imago Annual Summit. Answer questions about places across the UK using data from SPF and CLiVE.',
 					button: 'Play Imagolf',
-					href: 'https://jonelsey.github.io/imagolf/'
+					href: 'https://imago-sdruk.github.io/imagolf/'
 				}
 			},
 		bookOfImagery: {
@@ -237,16 +233,16 @@ products.clive = {
 	...products.clive,
 	citations: [
 		{
-			label: 'CLiVE 1.0',
+label: 'CLiVE 1.0',
 			text: `@misc{https://doi.org/10.83203/pbyv-hj54,
   doi = {10.83203/PBYV-HJ54},
-  url = {https://data.imago.ac.uk/datasets?groups=c-li-ve},
+  url = {https://data.imago.ac.uk/data_products/clive},
   author = {Arribas-Bel, Dani and Aukloo, Hania and Bell, Brigid and
-            Chen, Fang and Elsey, Jon and Franklin, Rachel and
-            Head, Anna and Kryukov, Vitaly and Mahabir, Ron and
+            Chen, Fang and Elsey, Jon and Franklin, Rachel and Head, Anna and
+            Kingston, Richard and Kryukov, Vitaly and Mahabir, Ron and
             McNair, Eleanor and Pardy, Martina and Patranabis, Shaonlee and
             Peppa, Maria and Pietrostefani, Elisabetta and Radoux, Emma and
-            Reed, Grace and Rowe, Francisco and Shokouhi, Behzad Valipour and
+            Reed, Grace and Rowe, Francisco and Valipour Shokouhi, Behzad and
             Usmani, Munazza and Zafarpour, Reza},
   keywords = {Climate, Temperature, Air pollution, Health and Wellbeing,
               Climate change, Floods},
@@ -317,7 +313,7 @@ products.clive = {
 			description: 'Try Imagolf, our UK geography game launched at the 2026 Imago Annual Summit. Answer questions about places across the UK using data from CLiVE and Imago’s Sun Probability Framework.',
 			button: 'Play Imagolf',
 			image: '/data_products/spf/tool-preview.png',
-			href: 'https://jonelsey.github.io/imagolf/'
+			href: 'https://imago-sdruk.github.io/imagolf/'
 		},
 	bookOfImagery: {
 				...products.clive.bookOfImagery!,
@@ -335,17 +331,17 @@ products.rgb = {
 	...products.rgb,
 	citations: [
 		{
-			label: 'RGB 1.0',
+label: 'RGB 1.0',
 			text: `@misc{https://doi.org/10.83203/pg5m-2272,
   doi = {10.83203/PG5M-2272},
-  url = {https://data.imago.ac.uk/datasets?groups=rgb},
+  url = {https://data.imago.ac.uk/data_products/rgb},
   author = {Arribas-Bel, Dani and Aukloo, Hania and Bell, Brigid and
-            Chen, Fang and Elsey, Jon and Franklin, Rachel and
-            Head, Anna and Kryukov, Vitaly and Mahabir, Ron and
+            Chen, Fang and Elsey, Jon and Franklin, Rachel and Head, Anna and
+            Kingston, Richard and Kryukov, Vitaly and Mahabir, Ron and
             McNair, Eleanor and Pardy, Martina and Patranabis, Shaonlee and
             Peppa, Maria and Pietrostefani, Elisabetta and Radoux, Emma and
-            Reed, Grace and Rowe, Francisco and Shokouhi, Behzad Valipour and
-            Usmani, Munazza and Zafarpour, Reza},
+            Reed, Grace and Rodgers, Sarah and Rowe, Francisco and
+            Valipour Shokouhi, Behzad and Usmani, Munazza and Zafarpour, Reza},
   keywords = {Health and Wellbeing, Population, Sustainability,
               United Kingdom},
   language = {en},
@@ -400,17 +396,19 @@ products.exhale = {
 	...products.exhale,
 	citations: [
 		{
-			label: 'EXHALE 1.0',
+label: 'EXHALE 1.0',
 			text: `@misc{https://doi.org/10.83203/fd0d-3y89,
   doi = {10.83203/FD0D-3Y89},
-  url = {https://www.franciscorowe.com/atlas/exhale/},
+  url = {https://data.imago.ac.uk/data_products/exhale},
   author = {Arribas-Bel, Dani and Aukloo, Hania and Bell, Brigid and
-            Chen, Fang and Elsey, Jon and Franklin, Rachel and
-            Head, Anna and Kryukov, Vitaly and Mahabir, Ron and
-            McNair, Eleanor and Pardy, Martina and Patranabis, Shaonlee and
-            Peppa, Maria and Pietrostefani, Elisabetta and Radoux, Emma and
-            Reed, Grace and Rowe, Francisco and Shokouhi, Behzad Valipour and
-            Usmani, Munazza and Zafarpour, Reza},
+            Beltran, Emiliano and Cabrera, Carmen and Chen, Fang and
+            Elsey, Jon and Franklin, Rachel and Head, Anna and Huang, Weiming and
+            Iradukunda, Rodgers and Kingston, Richard and Kryukov, Vitaly and
+            Mahabir, Ron and McNair, Eleanor and Pardy, Martina and
+            Patranabis, Shaonlee and Peppa, Maria and
+            Pietrostefani, Elisabetta and Radoux, Emma and Reed, Grace and
+            Rowe, Francisco and Valipour Shokouhi, Behzad and Usmani, Munazza and
+            Zafarpour, Reza and Zheng, Leran},
   keywords = {FOS: Social sciences, FOS: Social and economic geography,
               Hazard exposure, Air pollution, Public health, Spatial inequalities},
   language = {en},
@@ -483,16 +481,16 @@ products.embeddings = {
 	...products.embeddings,
 	citations: [
 		{
-			label: 'Embeddings 1.0',
+label: 'Embeddings 1.0',
 			text: `@misc{https://doi.org/10.83203/y5ne-5v45,
   doi = {10.83203/Y5NE-5V45},
-  url = {https://data.imago.ac.uk/datasets?groups=embed-2-social},
+  url = {https://data.imago.ac.uk/data_products/embeddings},
   author = {Arribas-Bel, Dani and Aukloo, Hania and Bell, Brigid and
-            Chen, Fang and Elsey, Jon and Franklin, Rachel and
-            Head, Anna and Kryukov, Vitaly and Mahabir, Ron and
+            Chen, Fang and Elsey, Jon and Franklin, Rachel and Head, Anna and
+            Kingston, Richard and Kryukov, Vitaly and Mahabir, Ron and
             McNair, Eleanor and Pardy, Martina and Patranabis, Shaonlee and
             Peppa, Maria and Pietrostefani, Elisabetta and Radoux, Emma and
-            Reed, Grace and Rowe, Francisco and Shokouhi, Behzad Valipour and
+            Reed, Grace and Rowe, Francisco and Valipour Shokouhi, Behzad and
             Usmani, Munazza and Zafarpour, Reza},
   keywords = {Health and Wellbeing, Housing and Property, Sustainability,
               United Kingdom, Embeddings},
