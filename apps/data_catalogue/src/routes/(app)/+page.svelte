@@ -36,8 +36,6 @@
 		}
 	]
 
-	const initialTopicCount = 20
-
 	const latestDatasets = $derived(data.datasets.items.slice(0, 5))
 
 	const filterLink = (key: string, value: string) =>
@@ -46,9 +44,19 @@
 	const formats = (resources: unknown) => {
 		if (!Array.isArray(resources)) return ''
 
-		return [
-			...new Set(resources.map((resource) => String(resource.format ?? '').trim()).filter(Boolean))
-		].join(' · ')
+		const unique = new Map<string, string>()
+		for (const resource of resources) {
+			for (const part of String(resource?.format ?? '').split(/\s+[.·]\s+/)) {
+				const format = part.trim()
+				if (!format) continue
+				const key = format.toLowerCase()
+				if (!unique.has(key)) unique.set(key, key === 'geopackage' ? 'GeoPackage' : key === 'csv' ? 'CSV' : format)
+			}
+		}
+		return [...unique.entries()].sort(([a], [b]) => {
+			const rank = (key: string) => key === 'geopackage' ? 0 : key === 'csv' ? 1 : 2
+			return rank(a) - rank(b) || a.localeCompare(b)
+		}).map(([, value]) => value).join(' · ')
 	}
 
 	const collection = (groups: unknown) => {
@@ -167,7 +175,7 @@
 					<h3>Topics</h3>
 
 					<ul class="topic-list">
-						{#each data.tags.slice(0, initialTopicCount) as tag}
+						{#each data.tags.slice(0, 20) as tag}
 							<li>
 								<a href={filterLink('vocab_general', typeof tag === 'string' ? tag : tag.name)}>
 									{typeof tag === 'string' ? tag : tag.display_name}
@@ -177,25 +185,18 @@
 							<li class="empty-state">Topics will appear here when available.</li>
 						{/each}
 					</ul>
-
-					{#if data.tags.length > initialTopicCount}
-						<details class="more-topics">
-							<summary
-								><span class="more-label">Show more ↓</span><span class="less-label"
-									>Show less ↑</span
-								></summary
-							>
-							<ul class="topic-list">
-								{#each data.tags.slice(initialTopicCount) as tag}
-									<li>
-										<a href={filterLink('vocab_general', typeof tag === 'string' ? tag : tag.name)}
-											>{typeof tag === 'string' ? tag : tag.display_name}</a
-										>
-									</li>
-								{/each}
-							</ul>
-						</details>
+					{#if data.tags.length > 20}
+						<ul class="topic-list additional-topics">
+							{#each data.tags.slice(20, 40) as tag}
+								<li>
+									<a href={filterLink('vocab_general', typeof tag === 'string' ? tag : tag.name)}>
+										{typeof tag === 'string' ? tag : tag.display_name}
+									</a>
+								</li>
+							{/each}
+						</ul>
 					{/if}
+
 				</div>
 			</div>
 		</section>
@@ -624,6 +625,9 @@
 	}
 	.topics-column > .topic-list {
 		padding-top: 0.25rem;
+	}
+	.topics-column > .additional-topics {
+		margin-top: 2.5rem;
 	}
 
 	.topic-list a {
