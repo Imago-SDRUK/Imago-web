@@ -1,5 +1,10 @@
 # data-catalogue
 
+## 3.3.1
+### Patch Changes
+
+- 9d4ebb5: Update topic display, latest dataset table formats, product citations, faulty loader
+
 ## 3.3.0
 ### Minor Changes
 
