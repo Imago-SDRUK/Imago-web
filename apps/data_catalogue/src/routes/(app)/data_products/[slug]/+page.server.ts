@@ -400,15 +400,9 @@ label: 'EXHALE 1.0',
 			text: `@misc{https://doi.org/10.83203/fd0d-3y89,
   doi = {10.83203/FD0D-3Y89},
   url = {https://data.imago.ac.uk/data_products/exhale},
-  author = {Arribas-Bel, Dani and Aukloo, Hania and Bell, Brigid and
-            Beltran, Emiliano and Cabrera, Carmen and Chen, Fang and
-            Elsey, Jon and Franklin, Rachel and Head, Anna and Huang, Weiming and
-            Iradukunda, Rodgers and Kingston, Richard and Kryukov, Vitaly and
-            Mahabir, Ron and McNair, Eleanor and Pardy, Martina and
-            Patranabis, Shaonlee and Peppa, Maria and
-            Pietrostefani, Elisabetta and Radoux, Emma and Reed, Grace and
-            Rowe, Francisco and Valipour Shokouhi, Behzad and Usmani, Munazza and
-            Zafarpour, Reza and Zheng, Leran},
+  author = {Beltran Alipio, Emiliano and Cabrera, Carmen and
+            Huang, Weiming and Iradukunda, Rodgers and Zheng, Leran and
+            Rowe, Francisco},
   keywords = {FOS: Social sciences, FOS: Social and economic geography,
               Hazard exposure, Air pollution, Public health, Spatial inequalities},
   language = {en},
